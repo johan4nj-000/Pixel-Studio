@@ -12,7 +12,7 @@ on:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build PIXEL STUDIO APK
     runs-on: ubuntu-latest
 
     steps:
@@ -30,20 +30,25 @@ jobs:
         with:
           gradle-version: 8.9
 
-      - name: Check Project Structure
+      - name: Extract Android Project
         run: |
-          echo "Repository contents:"
-          ls -la
-          echo "Android project contents:"
-          ls -la PixelStudio
+          unzip -o PixelStudio_GitHubActions_MVP.zip -d extracted
+          echo "Checking extracted files..."
+          find extracted -maxdepth 3 -type f | sort
+
+      - name: Verify Gradle Project
+        run: |
+          test -f extracted/PixelStudio/settings.gradle.kts
+          test -f extracted/PixelStudio/app/build.gradle.kts
+          echo "Android project found!"
 
       - name: Build Debug APK
-        working-directory: PixelStudio
+        working-directory: extracted/PixelStudio
         run: gradle :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: pixel-studio-debug-apk
-          path: PixelStudio/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/PixelStudio/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
